@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive QuickSort Lab Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Chart.js for Benchmarking -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">⚡</span>
+                    <div class="logo-text">
+                        <h1>QS Lab</h1>
+                        <span class="subtext">AI-Assisted Learning</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="visualizer">
+                    <span class="icon">📊</span> Visualizer
+                </button>
+                <button class="nav-item" data-tab="api-client">
+                    <span class="icon">🔌</span> REST API Client
+                </button>
+                <button class="nav-item" data-tab="benchmarks">
+                    <span class="icon">📈</span> Benchmarks
+                </button>
+                <button class="nav-item" data-tab="docs">
+                    <span class="icon">📝</span> Lab Report
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="copilot-badge">
+                    <span class="badge-icon">🤖</span>
+                    <span>Copilot Partnered</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h2 id="current-tab-title">Sorting Visualizer</h2>
+                    <p id="current-tab-desc">Step-by-step partition and swap animations</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span id="api-status">Server Offline</span>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- PANEL: VISUALIZER -->
+                <section class="tab-panel active" id="visualizer-panel">
+                    <div class="grid-layout">
+                        <!-- Controls Card -->
+                        <div class="card glass-card span-4">
+                            <h3 class="card-title">Sorting Controls</h3>
+                            <div class="control-group">
+                                <label for="algo-select">Sorting Algorithm</label>
+                                <select id="algo-select" class="form-control">
+                                    <option value="quicksort_basic">QuickSort (Basic / Right Pivot)</option>
+                                    <option value="quicksort_median">QuickSort (Median-of-Three)</option>
+                                    <option value="quicksort_random">QuickSort (Randomized Pivot)</option>
+                                    <option value="mergesort">MergeSort</option>
+                                    <option value="heapsort">HeapSort</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="array-size">Array Size: <span id="size-val">30</span></label>
+                                <input type="range" id="array-size" min="10" max="150" value="30" class="slider">
+                            </div>
+                            <div class="control-group">
+                                <label for="animation-speed">Speed (Delay): <span id="speed-val">100ms</span></label>
+                                <input type="range" id="animation-speed" min="5" max="1000" value="100" class="slider" style="direction: rtl;">
+                            </div>
+                            <div class="button-row">
+                                <button id="btn-generate" class="btn btn-secondary">Generate Array</button>
+                                <button id="btn-sort" class="btn btn-primary">Start Sorting</button>
+                            </div>
+                            <div class="button-row" style="margin-top: 10px;">
+                                <button id="btn-pause" class="btn btn-warning" disabled>Pause</button>
+                                <button id="btn-reset" class="btn btn-danger">Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Visualization Canvas Card -->
+                        <div class="card glass-card span-8 visualizer-container">
+                            <div class="visualizer-header">
+                                <div class="stat-badge">Comparisons: <span id="stat-compares">0</span></div>
+                                <div class="stat-badge">Swaps: <span id="stat-swaps">0</span></div>
+                                <div class="stat-badge">State: <span id="sort-state" class="state-idle">Idle</span></div>
+                            </div>
+                            <div class="visualizer-bars-container" id="bars-container">
+                                <!-- Bars will be dynamically injected here -->
+                            </div>
+                            <div class="visualizer-legend">
+                                <div class="legend-item"><span class="legend-color default"></span> Unsorted</div>
+                                <div class="legend-item"><span class="legend-color pivot"></span> Pivot</div>
+                                <div class="legend-item"><span class="legend-color compare"></span> Comparison</div>
+                                <div class="legend-item"><span class="legend-color swap"></span> Swap</div>
+                                <div class="legend-item"><span class="legend-color sorted"></span> Sorted</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: REST API CLIENT -->
+                <section class="tab-panel" id="api-client-panel">
+                    <div class="grid-layout">
+                        <!-- Request Config Card -->
+                        <div class="card glass-card span-6">
+                            <h3 class="card-title">Post Request Config</h3>
+                            <div class="control-group">
+                                <label for="api-url">Endpoint</label>
+                                <input type="text" id="api-url" class="form-control" value="/api/sort" readonly>
+                            </div>
+                            <div class="control-group">
+                                <label for="api-algo">Algorithm</label>
+                                <select id="api-algo" class="form-control">
+                                    <option value="quicksort_basic">Recursive QuickSort (Basic)</option>
+                                    <option value="quicksort_iterative">Iterative QuickSort (Stack-based)</option>
+                                    <option value="quicksort_median">Median-of-Three QuickSort</option>
+                                    <option value="quicksort_random">Randomized Pivot QuickSort</option>
+                                    <option value="mergesort">MergeSort</option>
+                                    <option value="heapsort">HeapSort</option>
+                                    <option value="native">JavaScript Native Sort</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="api-input">Input Array (comma separated numbers)</label>
+                                <textarea id="api-input" class="form-control code-font" rows="5">5, 3, 8, 1, 9, 2, 7, 4, 6, 0</textarea>
+                            </div>
+                            <div class="button-row">
+                                <button id="btn-api-random" class="btn btn-secondary">Generate 50 Numbers</button>
+                                <button id="btn-api-send" class="btn btn-primary">Send POST Request</button>
+                            </div>
+                        </div>
+
+                        <!-- Response Viewer Card -->
+                        <div class="card glass-card span-6 console-container">
+                            <div class="console-header">
+                                <span>API Response Console</span>
+                                <div class="console-actions">
+                                    <span id="response-status" class="res-status">200 OK</span>
+                                    <span id="response-time" class="res-time">0.00 ms</span>
+                                </div>
+                            </div>
+                            <pre id="api-response-body" class="console-body code-font">// Send a request to see output...</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: BENCHMARKS -->
+                <section class="tab-panel" id="benchmarks-panel">
+                    <div class="grid-layout">
+                        <!-- Benchmark controls -->
+                        <div class="card glass-card span-4">
+                            <h3 class="card-title">Benchmark Configurations</h3>
+                            <p class="card-desc">Run comparative performance trials locally in your browser. Each setup runs 5 trials per size and computes average runtime.</p>
+                            
+                            <div class="control-group">
+                                <label for="bench-data-type">Dataset Sorting State</label>
+                                <select id="bench-data-type" class="form-control">
+                                    <option value="random">Randomized Order (Average Case)</option>
+                                    <option value="sorted">Already Sorted (Worst/Best Case)</option>
+                                    <option value="reverse">Reverse Sorted (Worst Case)</option>
+                                </select>
+                            </div>
+
+                            <div class="control-group">
+                                <label>Dataset Sizes</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label"><input type="checkbox" value="100" checked disabled> 100</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="1000" checked> 1,000</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="5000" checked> 5,000</label>
+                                    <label class="checkbox-label"><input type="checkbox" value="10000" checked> 10,000</label>
+                                </div>
+                            </div>
+
+                            <button id="btn-run-benchmarks" class="btn btn-primary w-full">Run Benchmark Suite</button>
+
+                            <div class="progress-container" id="bench-progress-wrapper" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="bench-progress-bar" style="width: 0%;"></div>
+                                </div>
+                                <span class="progress-text" id="bench-progress-text">0%</span>
+                            </div>
+
+                            <div class="info-alert warning-alert" id="bench-alert" style="display: none;">
+                                <strong>⚠️ Alert:</strong> Standard QuickSort execution times are bypassed for sorted/reverse arrays of size &ge; 5,000 to prevent Web Page Call Stack Overflows (demonstrating why iterative or median-of-three pivots are necessary).
+                            </div>
+                        </div>
+
+                        <!-- Benchmark chart -->
+                        <div class="card glass-card span-8 chart-card">
+                            <h3 class="card-title">Performance Comparison (milliseconds)</h3>
+                            <div class="chart-container-inner">
+                                <canvas id="benchmarkChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL: LAB REPORT / DOCUMENTATION -->
+                <section class="tab-panel" id="docs-panel">
+                    <div class="docs-container">
+                        <!-- Floating TOC -->
+                        <div class="docs-sidebar">
+                            <h4>Sections</h4>
+                            <ul>
+                                <li><a href="#doc-setup">1. Copilot Setup</a></li>
+                                <li><a href="#doc-implement">2. Core Implementation</a></li>
+                                <li><a href="#doc-explain">3. Explanation</a></li>
+                                <li><a href="#doc-enhance">4. Optimizations</a></li>
+                                <li><a href="#doc-compare">5. Complexity Analysis</a></li>
+                                <li><a href="#doc-tests">6. Unit Testing</a></li>
+                                <li><a href="#doc-debug">7. Interactive Debugging</a></li>
+                                <li><a href="#doc-learnings">8. Key Learnings</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Documentation Content -->
+                        <div class="docs-content">
+                            <article>
+                                <header class="docs-article-header">
+                                    <h2>QuickSort Lab report</h2>
+                                    <div class="meta">Partnered with GitHub Copilot AI Coding Assistant</div>
+                                </header>
+
+                                <section id="doc-setup" class="doc-section">
+                                    <h3>Step 1: Setting Up GitHub Copilot</h3>
+                                    <p>GitHub Copilot and GitHub Copilot Chat extensions were configured in VS Code. Throughout this lab, we utilized direct autocomplete prompts and Chat queries to build, optimize, and debug sorting algorithms. AI assistance reduced boilerplate coding time, optimized algorithms for memory, and generated test assertions.</p>
+                                </section>
+
+                                <section id="doc-implement" class="doc-section">
+                                    <h3>Step 2: Implementing QuickSort</h3>
+                                    <p>GitHub Copilot generated recursive implementations of QuickSort using standard partition methods. QuickSort is a <strong>divide-and-conquer</strong> algorithm that works by selecting a pivot element and partitioning the elements into left (smaller) and right (greater) halves, recursively sorting both.</p>
+                                    <pre><code class="language-javascript">// Copilot Generated Basic QuickSort
+function quickSortBasic(arr) {
+    if (arr.length <= 1) return arr;
+    const pivot = arr[arr.length - 1];
+    const left = [], right = [];
+    for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] < pivot) left.push(arr[i]);
+        else right.push(arr[i]);
+    }
+    return [...quickSortBasic(left), pivot, ...quickSortBasic(right)];
+}</code></pre>
+                                </section>
+
+                                <section id="doc-explain" class="doc-section">
+                                    <h3>Step 3: Copilot Explanation</h3>
+                                    <p>During the walkthrough, Copilot Chat explained the following key architectural blocks:</p>
+                                    <ul>
+                                        <li><strong>Base Case:</strong> Arrays with a size of 0 or 1 are already sorted, so they return immediately: <code>if (arr.length <= 1) return arr;</code></li>
+                                        <li><strong>Pivot Selection:</strong> The pivot divides the elements. If the pivot consistently splits the array evenly, we get optimal O(n log n) splits. If it splits unevenly (e.g. sorted arrays using right pivot), runtime drops to O(n²).</li>
+                                        <li><strong>Partitioning:</strong> Re-orders the array so all elements smaller than pivot go left, and larger elements go right.</li>
+                                    </ul>
+                                </section>
+
+                                <section id="doc-enhance" class="doc-section">
+                                    <h3>Step 4: Enhancing & Optimizing</h3>
+                                    <p>Standard QuickSort has a major flaw: <strong>recursion limit exceeded (Stack Overflow)</strong>. When sorting very large arrays (e.g., &gt;10,000 sorted elements), recursive call stacks exceed the runtime environment limit. Copilot suggested two solutions:</p>
+                                    <ol>
+                                        <li><strong>Median-of-Three Pivot:</strong> Finds the median of the first, middle, and last elements to guarantee optimal partition pivots and prevent worst-case O(n²) sorting of already sorted/reverse-sorted datasets.</li>
+                                        <li><strong>Iterative QuickSort:</strong> Eliminates call stack frames completely by simulating recursion with an in-memory stack queue.</li>
+                                    </ol>
+                                    <pre><code class="language-javascript">// Iterative stack loop suggested by Copilot
+while (stack.length > 0) {
+    const h = stack.pop();
+    const l = stack.pop();
+    const p = partition(arr, l, h);
+    if (p - 1 > l) { stack.push(l); stack.push(p - 1); }
+    if (p + 1 < h) { stack.push(p + 1); stack.push(h); }
+}</code></pre>
+                                </section>
+
+                                <section id="doc-compare" class="doc-section">
+                                    <h3>Step 5: Algorithmic Complexity Table</h3>
+                                    <table class="styled-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Algorithm</th>
+                                                <th>Best Case</th>
+                                                <th>Average Case</th>
+                                                <th>Worst Case</th>
+                                                <th>Space Complexity</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>QuickSort (Pivot Right)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n²) (Sorted Input)</td>
+                                                <td>O(log n)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>QuickSort (Median-of-3)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n) / O(n²)</td>
+                                                <td>O(log n)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>MergeSort</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n)</td>
+                                            </tr>
+                                            <tr>
+                                                <td>HeapSort</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(n log n)</td>
+                                                <td>O(1) (In-Place)</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </section>
+
+                                <section id="doc-tests" class="doc-section">
+                                    <h3>Step 6: Unit Testing Framework</h3>
+                                    <p>We loaded unit tests directly via Copilot. These tests run in-browser and validate correct sorting behavior for edge cases. Click run below to view test output status live.</p>
+                                    <div class="test-runner-widget">
+                                        <button id="btn-run-tests" class="btn btn-secondary">Run Automated Tests</button>
+                                        <div id="test-results-output" class="test-console code-font">Click run to start test assertions...</div>
+                                    </div>
+                                </section>
+
+                                <section id="doc-debug" class="doc-section">
+                                    <h3>Step 8: Interactive Debugging Playground</h3>
+                                    <p>To demonstrate Copilot's debugging capabilities, we analyzed typical bugs introduced by developers during implementation. Use the widget below to run buggy versus corrected implementations and see how the tests capture the differences.</p>
+                                    
+                                    <div class="debug-widget glass-card">
+                                        <div class="debug-selector">
+                                            <label>Select Intentional Bug Scenario:</label>
+                                            <select id="bug-scenario-select" class="form-control">
+                                                <option value="base-case">Bug 1: Incorrect Base Case (Size 1 Errors)</option>
+                                                <option value="infinite">Bug 2: Missing Base Case completely (Stack Overflow)</option>
+                                                <option value="partition">Bug 3: Off-by-One in Partition Loop</option>
+                                            </select>
+                                        </div>
+                                        <div class="code-split">
+                                            <div class="code-pane">
+                                                <h4>❌ Buggy Code Snippet</h4>
+                                                <pre><code id="buggy-code-display" class="language-javascript">// Loading...</code></pre>
+                                            </div>
+                                            <div class="code-pane">
+                                                <h4>✅ Corrected Code (Copilot Fix)</h4>
+                                                <pre><code id="fixed-code-display" class="language-javascript">// Loading...</code></pre>
+                                            </div>
+                                        </div>
+                                        <div class="button-row">
+                                            <button id="btn-run-buggy" class="btn btn-danger">Run Buggy Version</button>
+                                            <button id="btn-run-fixed" class="btn btn-success">Run Fixed Version</button>
+                                        </div>
+                                        <div id="debug-execution-log" class="test-console code-font">Select a bug scenario and run...</div>
+                                    </div>
+                                </section>
+
+                                <section id="doc-learnings" class="doc-section">
+                                    <h3>Step 10: Key Learnings</h3>
+                                    <p><strong>Takeaways on Sorting:</strong> QuickSort is cache-friendly and faster in-memory, but recursive stack overflow issues and worst-case sorting behaviors require careful pivot adjustments (like Median-of-Three) or iterative solutions. JavaScript's built-in engine sort remains faster due to browser runtime optimization (V8/SpiderMonkey compilation down to machine assembly).</p>
+                                    <p><strong>AI Assistance Rationale:</strong> GitHub Copilot speeded development significantly. It generated the visualization layouts, suggested stack-based iteration algorithms instantly, and correctly debugged off-by-one errors and missing base-cases in chat prompts.</p>
+                                </section>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- UI Logic Scripts -->
+    <script src="quicksort.js"></script>
+    <script src="sortingAlgorithms.js"></script>
+    <script src="tests.js"></script>
+    <script src="benchmark.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
