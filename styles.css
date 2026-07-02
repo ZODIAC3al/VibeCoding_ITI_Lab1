@@ -867,12 +867,171 @@ code, .code-font {
     margin: 0 !important;
 }
 
-/* Media Query */
+/* Menu Toggle Button & Overlay */
+.menu-toggle-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+    margin-right: 12px;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+.menu-toggle-btn:hover {
+    color: var(--accent-cyan);
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(4, 6, 10, 0.6);
+    backdrop-filter: blur(8px);
+    z-index: 8;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+}
+
+/* Media Query: Tablets and Laptops */
 @media (max-width: 1024px) {
     .span-4, .span-6, .span-8 {
         grid-column: span 12;
     }
     .code-split {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Media Query: Mobile & Small Tablets */
+@media (max-width: 768px) {
+    .app-container {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 270px;
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 9;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    
+    .menu-toggle-btn {
+        display: block;
+    }
+    
+    .top-header {
+        padding: 0 20px;
+        height: 70px;
+    }
+    
+    .header-title h2 {
+        font-size: 18px;
+    }
+    
+    .header-title p {
+        font-size: 11px;
+    }
+    
+    .content-body {
+        padding: 20px 16px;
+    }
+    
+    .visualizer-container {
+        height: 380px;
+        min-height: auto;
+    }
+    
+    .styled-table {
+        display: block;
+        overflow-x: auto;
+        width: 100%;
+        white-space: nowrap;
+    }
+    
+    .docs-container {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .docs-sidebar {
+        width: 100%;
+        position: relative;
+        top: 0;
+        border-bottom: 1px solid var(--border-glass);
+        padding-bottom: 16px;
+        margin-bottom: 0;
+    }
+    
+    .docs-sidebar ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    
+    .docs-sidebar li {
+        margin-bottom: 0;
+    }
+    
+    .chart-card {
+        min-height: 360px;
+    }
+}
+
+/* Media Query: Extra Small Mobile Devices */
+@media (max-width: 480px) {
+    .button-row {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .system-status {
+        display: none;
+    }
+    
+    .visualizer-header {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+    }
+    
+    .visualizer-bars-container {
+        height: 280px;
+        padding: 10px;
+    }
+    
+    .visualizer-legend {
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        justify-content: flex-start;
     }
 }

@@ -22,6 +22,27 @@ document.addEventListener('DOMContentLoaded', () => {
         'docs': { title: 'Lab Report & Docs', desc: 'Full assignment summary, explanations, and interactive tests' }
     };
 
+    // Mobile Sidebar Toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    
+    // Create overlay element
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    document.body.appendChild(overlay);
+
+    if (menuToggle) {
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        });
+    }
+
+    overlay.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+    });
+
     navItems.forEach(item => {
         item.addEventListener('click', () => {
             const targetTab = item.getAttribute('data-tab');
@@ -39,6 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (targetTab === 'benchmarks') {
                 initBenchmarkChart();
             }
+
+            // Close mobile sidebar on navigation
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
         });
     });
 
